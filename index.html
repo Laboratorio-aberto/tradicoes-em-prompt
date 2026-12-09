@@ -79,6 +79,13 @@ mark{background:var(--gold);color:#22161a;border-radius:3px;padding:0 2px}
 .thumbs{display:flex;gap:8px;margin-top:10px}.thumbs button{flex:1;max-width:120px;aspect-ratio:4/3;padding:0;border:3px solid transparent;border-radius:8px;overflow:hidden;cursor:pointer;background:var(--line)}
 .thumbs button.sel{border-color:var(--gold)}.thumbs img{width:100%;height:100%;object-fit:cover;display:block}
 .addreal{font-size:13px}
+.ghint{display:block;font-size:13px;color:var(--soft);margin:-2px 0 6px}
+#pover{position:fixed;inset:0;z-index:21;background:rgba(20,8,10,.92);display:none;overflow:auto;padding:24px max(4vw,16px)}
+#pover.on{display:block}#pover .paper{max-width:900px;margin:0 auto;font-size:19px}#pover .paper h3{font-size:34px}
+#pover .pbar{max-width:900px;margin:0 auto 14px;display:flex;flex-wrap:wrap;gap:10px;align-items:center}#pover .btn.ghost{color:#fff}
+.plist{list-style:none;padding:0;margin:0}.plist li{display:flex;flex-wrap:wrap;gap:8px;align-items:center;padding:10px 0;border-top:1px solid var(--line)}.plist .pt{flex:1 1 220px}
+@media print{nav,#rev,#pover,section:not(#paper),#paper .pbanner,#paper h2,#paper .lede,#pf{display:none!important}body{background:#fff}#paper.band{padding:0}#paper .wrap,#paper .cols{display:block;max-width:none;margin:0}#pp{box-shadow:none;border-radius:0;padding:0}@page{margin:18mm}}
+#pover .score b{color:#fff}
 .sendbox{margin-top:22px;padding-top:18px;border-top:1px solid var(--line)}
 .steps{padding-left:1.3em;margin:6px 0 0}.steps li{margin:8px 0}.steps input{margin-top:6px}
 .linkbtn{background:none;border:0;padding:0;color:var(--redi);text-decoration:underline;font:inherit;cursor:pointer}
@@ -221,6 +228,8 @@ mark{background:var(--gold);color:#22161a;border-radius:3px;padding:0 2px}
       <div class="row"><button class="btn" id="impb">Importar</button><span class="hint" id="imsg"></span></div>
       <h3 style="margin-top:22px">Classificação: imagem mais fiel</h3>
       <ol class="rank" id="rank"></ol>
+      <h3 style="margin-top:22px">Papers recebidos</h3>
+      <ul class="plist" id="plist"><li><span class="hint">Ainda não chegou nenhum artigo.</span></li></ul>
       <div class="row"><button class="btn" id="startRev">Começar revelação</button><button class="btn ghost" id="clr">Apagar tudo</button></div>
       <p class="note">Na revelação usa as setas ← → e Esc para sair.</p>
     </div>
@@ -234,19 +243,20 @@ mark{background:var(--gold);color:#22161a;border-radius:3px;padding:0 2px}
   <p class="lede">Em grupos de 3–4 pessoas de regiões ou culturas diferentes, escolham uma das receitas e escrevam o seu mini-artigo. O abstract tem no máximo 50 palavras. Os ingredientes são os “materiais” e a avó é uma referência válida.</p>
   <div class="cols">
     <div class="panel" id="pf">
-      <label for="p_t">Título</label><input id="p_t" data-k="t" value="Efeito da fermentação prolongada na volumetria do bolo-rei: um estudo de caso familiar">
-      <label for="p_a">Autores</label><input id="p_a" data-k="a" value="M. Silva, K. Nowak, L. Rossi">
+      <label for="p_t">Título</label><span class="ghint">Digam o que estudaram, de forma específica. Pode ter graça, mas tem de informar.</span><input id="p_t" data-k="t" value="Efeito da fermentação prolongada na volumetria do bolo-rei: um estudo de caso familiar">
+      <label for="p_a">Autores</label><span class="ghint">Todos os membros do grupo.</span><input id="p_a" data-k="a" value="M. Silva, K. Nowak, L. Rossi">
       <label for="p_f">Afiliação</label><input id="p_f" data-k="f" value="Fórum de Jovens Investigadores, IE-ULisboa">
-      <label for="p_b">Abstract <span class="wc" id="wc"></span></label><textarea id="p_b" data-k="b">Este estudo descreve a preparação tradicional do bolo-rei numa cozinha familiar. A massa levedada durante 12 horas apresentou maior volume e miolo mais leve. Discutem-se a fermentação e a reação de Maillard na formação da crosta. Conclui-se que a paciência é uma variável crítica.</textarea>
-      <label for="p_k">Palavras-chave</label><input id="p_k" data-k="k" value="fermentação; tradições festivas; massa levedada; Natal">
-      <label for="p_i">Introdução: contexto cultural e histórico</label><textarea id="p_i" data-k="i"></textarea>
-      <label for="p_m">Métodos: materiais (ingredientes) e procedimento</label><textarea id="p_m" data-k="m"></textarea>
-      <label for="p_r">Resultados: imagem gerada vs. prato real</label><textarea id="p_r" data-k="r"></textarea>
-      <label for="p_d">Discussão: a ciência por trás do prato</label>
+      <label for="p_b">Abstract <span class="wc" id="wc"></span></label><span class="ghint">Objetivo, o que fizeram, o que encontraram e a conclusão, em 50 palavras no máximo.</span><textarea id="p_b" data-k="b">Este estudo descreve a preparação tradicional do bolo-rei numa cozinha familiar. A massa levedada durante 12 horas apresentou maior volume e miolo mais leve. Discutem-se a fermentação e a reação de Maillard na formação da crosta. Conclui-se que a paciência é uma variável crítica.</textarea>
+      <label for="p_k">Palavras-chave</label><span class="ghint">3 a 5 termos que alguém usaria para encontrar este artigo.</span><input id="p_k" data-k="k" value="fermentação; tradições festivas; massa levedada; Natal">
+      <label for="p_i">Introdução: contexto cultural e histórico</label><span class="ghint">Porque é que esta iguaria importa? Em que tradição se insere, e para quem?</span><textarea id="p_i" data-k="i"></textarea>
+      <label for="p_m">Métodos: materiais (ingredientes) e procedimento</label><span class="ghint">Outra pessoa conseguiria repetir a receita só com o que está aqui?</span><textarea id="p_m" data-k="m"></textarea>
+      <label for="p_r">Resultados: imagem gerada vs. prato real</label><span class="ghint">Descrevam o que observaram (o que a IA acertou e falhou), sem interpretar ainda.</span><textarea id="p_r" data-k="r"></textarea>
+      <label for="p_d">Discussão: a ciência por trás do prato</label><span class="ghint">Interpretem: que ciência explica o prato? Porque é que a IA acertou ou falhou nesta iguaria?</span>
       <div class="chips" id="sci"></div>
       <textarea id="p_d" data-k="d"></textarea>
-      <label for="p_c">Referências</label><textarea id="p_c" data-k="c">Avó Maria (1987). Comunicação pessoal, cozinha de Braga.</textarea>
-      <div class="row"><button class="btn" id="pcopy">Copiar texto do paper</button><button class="btn ghost" id="pclr">Limpar</button><span class="hint" id="pmsg"></span></div>
+      <label for="p_c">Referências</label><span class="ghint">Quem ou o quê vos deu esta receita? Citem como numa referência a sério.</span><textarea id="p_c" data-k="c">Avó Maria (1987). Comunicação pessoal, cozinha de Braga.</textarea>
+      <div class="row"><button class="btn" id="psend">Enviar para o ecrã</button><button class="btn ghost" id="ppdf">Guardar em PDF</button><button class="btn ghost" id="pdoc">Descarregar em Word</button><button class="btn ghost" id="pcopy">Copiar texto</button></div>
+      <div class="row"><button class="linkbtn" id="pclr">Limpar o formulário</button><span class="hint" id="pmsg"></span></div>
       <p class="note">O texto de exemplo serve só de modelo: apaguem e escrevam o vosso.</p>
     </div>
     <article class="paper" id="pp" aria-live="polite"></article>
@@ -276,6 +286,10 @@ mark{background:var(--gold);color:#22161a;border-radius:3px;padding:0 2px}
 </div></div>
 </section>
 
+<div id="pover" role="dialog" aria-label="Artigo em ecrã grande">
+  <div class="pbar"><button class="btn ghost" id="pprev">←</button><button class="btn ghost" id="pnext">→</button><span class="score"><button id="pminus" aria-label="Menos um ponto">−</button><b id="pscore">0</b><button id="pplus" aria-label="Mais um ponto">+</button></span><span style="color:#e9cfd4">pontos para “melhor abstract”</span><button class="btn ghost" id="pclose" style="margin-left:auto">Fechar</button></div>
+  <article class="paper" id="pbig"></article>
+</div>
 <div id="rev" role="dialog" aria-label="Revelação">
   <div class="stage">
     <figure><img id="ri" alt="Imagem gerada pela IA"><figcaption id="rp"></figcaption></figure>
@@ -304,7 +318,7 @@ let host=false;try{host=localStorage.getItem('np-host')==='1'}catch(e){}
 if(location.hash==='#apresentador'){host=true;try{localStorage.setItem('np-host','1')}catch(e){}history.replaceState(null,'','#galeria')}
 function applyHost(){document.getElementById('navgal').hidden=!host;document.querySelectorAll('.hostonly').forEach(x=>x.hidden=!host);document.querySelectorAll('.guestonly').forEach(x=>x.hidden=host)}
 applyHost();
-function route(){const h=location.hash.slice(1);let v=views.includes(h)?h:'inicio';if(v==='galeria'&&!host)v='inicio';
+function route(){let h=location.hash.slice(1);if(h==='apresentador'){host=true;try{localStorage.setItem('np-host','1')}catch(e){}applyHost();history.replaceState(null,'','#galeria');h='galeria';if(typeof pull==='function')setTimeout(pull,0)}let v=views.includes(h)?h:'inicio';if(v==='galeria'&&!host)v='inicio';
   views.forEach(x=>$('#'+x).classList.toggle('on',x===v));
   document.querySelectorAll('nav a').forEach(a=>a.classList.toggle('on',a.getAttribute('href')==='#'+v));window.scrollTo(0,0)}
 addEventListener('hashchange',route);route();
@@ -424,7 +438,7 @@ function shrink(file){return new Promise(res=>{if(!file){res('');return}const r=
 const safeImg=u=>/^data:image\//.test(u||'')?u:'';
 const aiSrc=e=>safeImg(e.ai)||(e.p&&(e.src!=='cf'||e.fb)?imgURL(e.p,e.seed??0):'');
 let hidden=new Set(load('np-hidden',[]));
-async function pull(){if(!WORKER_URL||!host)return;
+async function pull(){if(!WORKER_URL||!host)return;if(typeof pullPapers==='function')pullPapers();
   try{const r=await fetch(WBASE+'/sala/'+SALA,{cache:'no-store'});if(!r.ok)throw new Error(r.status);const j=await r.json();let n=0;
     for(const o of (j.envios||[])){if(!o||!o.sid||hidden.has(o.sid)||entries.some(e=>e.sid===o.sid))continue;
       entries.push({sid:String(o.sid),n:String(o.n||'Anónimo').slice(0,60),o:String(o.o||'').slice(0,80),d:String(o.d||'').slice(0,80),p:String(o.p||'').slice(0,1500),
@@ -505,17 +519,54 @@ const PF=[...document.querySelectorAll('#pf [data-k]')];const def={};PF.forEach(
 const draft=load('np-paper',null);if(draft)PF.forEach(el=>{if(draft[el.dataset.k]!=null)el.value=draft[el.dataset.k]});
 const V=k=>PF.find(el=>el.dataset.k===k).value.trim();
 const words=s=>s.trim()?s.trim().split(/\s+/).length:0;
-function paint(){const n=words(V('b'));const wc=$('#wc');wc.textContent=`(${n}/50 palavras)`;wc.classList.toggle('over',n>50);
-  const sec=(h,k)=>V(k)?`<h4>${h}</h4><p>${esc(V(k))}</p>`:'';
-  $('#pp').innerHTML=`<div class="jr"><span>Revista Internacional de Ciência das Tradições Festivas</span><span>Vol. 1 · Fórum Café, IE-ULisboa · 18 dez 2026</span></div>
-  <h3>${esc(V('t')||'Título do artigo')}</h3><div class="au">${esc(V('a'))}</div><div class="af">${esc(V('f'))}</div>
-  <div class="abs"><strong>Abstract.</strong> ${esc(V('b'))}${V('k')?`<br><strong>Palavras-chave:</strong> ${esc(V('k'))}`:''}</div>
+function paperHTML(o){const g=k=>String(o[k]||'').trim();const sec=(h,k)=>g(k)?`<h4>${h}</h4><p>${esc(g(k))}</p>`:'';
+  return `<div class="jr"><span>Revista Internacional de Ciência das Tradições Festivas</span><span>Vol. 1 · Fórum Café, IE-ULisboa · dezembro 2026</span></div>
+  <h3>${esc(g('t')||'Título do artigo')}</h3><div class="au">${esc(g('a'))}</div><div class="af">${esc(g('f'))}</div>
+  <div class="abs"><strong>Abstract.</strong> ${esc(g('b'))}${g('k')?`<br><strong>Palavras-chave:</strong> ${esc(g('k'))}`:''}</div>
   ${sec('1. Introdução','i')}${sec('2. Métodos','m')}${sec('3. Resultados','r')}${sec('4. Discussão','d')}${sec('Referências','c')}`}
+const curPaper=()=>{const o={};PF.forEach(el=>o[el.dataset.k]=el.value.trim());return o};
+function paint(){const n=words(V('b'));const wc=$('#wc');wc.textContent=`(${n}/50 palavras)`;wc.classList.toggle('over',n>50);
+  $('#pp').innerHTML=paperHTML(curPaper())}
 function savePaper(){const o={};PF.forEach(el=>o[el.dataset.k]=el.value);save('np-paper',o)}
 PF.forEach(el=>el.addEventListener('input',()=>{paint();savePaper()}));paint();
 $('#pcopy').onclick=async()=>{const t=[V('t'),V('a'),V('f'),'','Abstract: '+V('b'),'Palavras-chave: '+V('k'),'','1. Introdução',V('i'),'','2. Métodos',V('m'),'','3. Resultados',V('r'),'','4. Discussão',V('d'),'','Referências',V('c')].join('\n');
   try{await navigator.clipboard.writeText(t);$('#pmsg').textContent='Texto copiado.'}catch(e){$('#pmsg').textContent='Não foi possível copiar.'}};
-$('#pclr').onclick=()=>{PF.forEach(el=>el.value='');paint();savePaper();$('#pmsg').textContent='Formulário limpo.'};
+let parm=false;$('#pclr').onclick=()=>{if(!parm){parm=true;$('#pclr').textContent='Confirmar: apagar tudo';setTimeout(()=>{parm=false;$('#pclr').textContent='Limpar o formulário'},4000);return}
+  parm=false;$('#pclr').textContent='Limpar o formulário';PF.forEach(el=>el.value='');paint();savePaper();$('#pmsg').textContent='Formulário limpo.'};
+const slug=t=>(t||'paper').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'').slice(0,50)||'paper';
+$('#ppdf').onclick=()=>{paint();try{window.print();$('#pmsg').textContent='Na janela de impressão, escolhe “Guardar como PDF”.'}catch(e){$('#pmsg').textContent='Este browser não deixou abrir a impressão.'}};
+$('#pdoc').onclick=()=>{paint();const o=curPaper();
+  const html='<html xmlns:o="urn:schemas-microsoft-com:office:office" xmlns:w="urn:schemas-microsoft-com:office:word"><head><meta charset="utf-8"><title>'+esc(o.t||'Paper')+'</title><style>body{font-family:Georgia,serif;font-size:12pt;line-height:1.5}h3{font-size:18pt}h4{font-family:Arial,sans-serif;font-size:11pt;color:#7a1d2b;margin:14pt 0 4pt}.jr{font-family:Arial,sans-serif;font-size:9pt;color:#7a1d2b;border-bottom:1.5pt solid #7a1d2b;padding-bottom:4pt}.jr span{display:block}.au{font-style:italic}.af{font-size:10pt;color:#555}.abs{background:#f7eef0;border-left:3pt solid #7a1d2b;padding:8pt;margin:12pt 0}p{margin:0;white-space:pre-wrap}</style></head><body>'+paperHTML(o)+'</body></html>';
+  const u=URL.createObjectURL(new Blob(['\ufeff'+html],{type:'application/msword'}));const a=document.createElement('a');a.href=u;a.download=slug(o.t)+'.doc';document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),4000);
+  $('#pmsg').textContent='Ficheiro descarregado. Abre no Word ou no Google Docs.'};
+$('#psend').onclick=async()=>{const o=curPaper();if(!o.t&&!o.b){$('#pmsg').textContent='Escrevam pelo menos o título ou o abstract.';return}
+  if(!WORKER_URL){$('#pmsg').textContent='O envio não está configurado. Usem “Guardar em PDF”.';return}
+  const b=$('#psend');b.disabled=true;$('#pmsg').textContent='A enviar…';
+  try{const r=await fetch(WBASE+'/enviar-paper',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({sala:SALA,...o})});
+    if(!r.ok){let t='';try{t=(await r.text()).slice(0,140)}catch(x){}throw new Error('erro '+r.status+(t?': '+t:''))}
+    $('#pmsg').textContent='Enviado! O vosso artigo já está no ecrã da sala para a apresentação.'}
+  catch(e){$('#pmsg').textContent='Não foi possível enviar ('+(e&&e.message||'erro de ligação')+'). Usem “Guardar em PDF” como alternativa.'}
+  finally{b.disabled=false}};
+/* papers recebidos (modo apresentador) */
+let papers=load('np-papers',[]);let phidden=new Set(load('np-phidden',[]));let pi=0;
+function savePapers(){save('np-papers',papers)}
+function renderPapers(){const ul=$('#plist');if(!ul)return;
+  if(!papers.length){ul.innerHTML='<li><span class="hint">Ainda não chegou nenhum artigo.</span></li>';return}
+  ul.innerHTML=papers.map((p,i)=>`<li><span class="pt"><strong>${esc(p.t||'Sem título')}</strong><br><span class="hint">${esc(p.a)} · ${p.sc||0} pts</span></span><button class="btn ghost" data-po="${i}">Abrir</button><button class="x" data-pd="${i}" aria-label="Apagar" style="border:0;background:none;font-size:20px;cursor:pointer">×</button></li>`).join('')}
+async function pullPapers(){if(!WORKER_URL||!host)return;
+  try{const r=await fetch(WBASE+'/papers/'+SALA,{cache:'no-store'});if(!r.ok)return;const j=await r.json();let n=0;
+    for(const p of (j.papers||[])){if(!p||!p.pid||phidden.has(p.pid)||papers.some(x=>x.pid===p.pid))continue;
+      const c={pid:String(p.pid),sc:0};for(const k of ['t','a','f','b','k','i','m','r','d','c'])c[k]=String(p[k]||'').slice(0,4000);papers.push(c);n++}
+    if(n){savePapers();renderPapers()}}catch(e){}}
+function openP(i){if(!papers.length)return;pi=i;$('#pbig').innerHTML=paperHTML(papers[pi]);$('#pscore').textContent=papers[pi].sc||0;$('#pover').classList.add('on');$('#pover').scrollTop=0}
+$('#plist').addEventListener('click',ev=>{const b=ev.target.closest('button');if(!b)return;
+  if(b.dataset.po)openP(+b.dataset.po);
+  if(b.dataset.pd){const p=papers[+b.dataset.pd];if(p){phidden.add(p.pid);save('np-phidden',[...phidden])}papers.splice(+b.dataset.pd,1);savePapers();renderPapers()}});
+$('#pclose').onclick=()=>{$('#pover').classList.remove('on');renderPapers()};
+$('#pnext').onclick=()=>openP((pi+1)%papers.length);$('#pprev').onclick=()=>openP((pi-1+papers.length)%papers.length);
+const pb=d=>{const p=papers[pi];if(!p)return;p.sc=(p.sc||0)+d;$('#pscore').textContent=p.sc;savePapers()};$('#pplus').onclick=()=>pb(1);$('#pminus').onclick=()=>pb(-1);
+addEventListener('keydown',ev=>{if(!$('#pover').classList.contains('on'))return;if(ev.key==='Escape')$('#pclose').click();if(ev.key==='ArrowRight')$('#pnext').click();if(ev.key==='ArrowLeft')$('#pprev').click()});
+renderPapers();
 }
 </script>
 </body>
