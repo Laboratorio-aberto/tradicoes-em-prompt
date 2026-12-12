@@ -16,6 +16,7 @@
 :root{color-scheme:light dark;--bg:light-dark(#ffffff,#170b0f);--ink:light-dark(#22161a,#f6ecee);--soft:light-dark(#6b5a5f,#c4b0b6);--red:#7a1d2b;--redi:light-dark(#7a1d2b,#e0707f);--gold:#e8a92c;--line:light-dark(#ead9dc,#3a2329);--card:light-dark(#fbf4f5,#22121a);--ok:light-dark(#1f6b45,#7fd3a6)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Work Sans",system-ui,sans-serif;overflow-x:clip}
 h1,h2,h3{font-family:"DM Serif Display",Georgia,serif;font-weight:400;line-height:1.05;text-wrap:balance;margin:0 0 .4em}
 h1{font-size:clamp(36px,6vw,52px)}h2{font-size:clamp(28px,4vw,38px)}h3{font-size:22px}
@@ -79,6 +80,18 @@ mark{background:var(--gold);color:#22161a;border-radius:3px;padding:0 2px}
 .thumbs{display:flex;gap:8px;margin-top:10px}.thumbs button{flex:1;max-width:120px;aspect-ratio:4/3;padding:0;border:3px solid transparent;border-radius:8px;overflow:hidden;cursor:pointer;background:var(--line)}
 .thumbs button.sel{border-color:var(--gold)}.thumbs img{width:100%;height:100%;object-fit:cover;display:block}
 .addreal{font-size:13px}
+.tabs{display:flex;flex-wrap:wrap;gap:6px;margin:18px 0 6px}.tabs button{flex:1 1 auto;min-height:44px;border-radius:22px;border:1.5px solid var(--line);background:var(--bg);color:var(--ink);font:600 14px "Work Sans",system-ui,sans-serif;cursor:pointer;padding:0 12px}
+.tabs button[aria-selected=true]{background:var(--red);border-color:var(--red);color:#fff}.tabs button.done::after{content:" ✓";color:var(--gold)}
+.sthelp{margin:8px 0 6px}.ctx{display:flex;flex-wrap:wrap;gap:6px;margin:4px 0 2px}.ctx span{font-size:13px;padding:4px 10px;border-radius:14px;background:var(--bg);border:1px dashed var(--line);color:var(--soft)}
+.picked{display:block;font-size:13px;color:var(--soft);margin-top:4px}
+.trio{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:2px;aspect-ratio:3/1;background:var(--line)}.trio div{position:relative;background:var(--line);display:grid;place-items:center;font-size:12px;color:var(--soft);overflow:hidden}.trio img{width:100%;height:100%;object-fit:cover}.trio b{position:absolute;left:4px;top:4px;background:rgba(0,0,0,.6);color:#fff;font-size:11px;padding:1px 6px;border-radius:8px}
+#rev .stage{grid-template-columns:repeat(var(--n,3),minmax(0,1fr))!important;grid-template-rows:none!important}#rev figure.real{display:none}#rev.shown figure.real{display:flex}#rev figcaption b{display:block;color:#fff}
+@media(max-width:900px){#rev .stage{grid-template-columns:repeat(2,minmax(0,1fr))!important}}
+
+.figpick{display:flex;flex-wrap:wrap;gap:8px;margin:4px 0 8px}.figpick button{width:88px;padding:0;border:2px solid var(--line);border-radius:8px;overflow:hidden;background:var(--line);cursor:pointer;position:relative}.figpick img{display:block;width:100%;aspect-ratio:4/3;object-fit:cover}.figpick small{display:block;font:600 11px "Work Sans",system-ui,sans-serif;padding:3px;color:var(--ink);background:var(--bg)}
+.figup{display:inline-block;margin:2px 0 10px;cursor:pointer;color:var(--redi);font-weight:600}.figup input{display:block;margin-top:4px;font-weight:400}
+.figrow{display:grid;grid-template-columns:72px minmax(0,1fr) auto;gap:8px;align-items:center;margin:6px 0}.figrow img{width:72px;aspect-ratio:4/3;object-fit:cover;border-radius:6px}.figrow .x{border:0;background:none;font-size:22px;cursor:pointer;color:var(--soft);min-width:44px;min-height:44px}
+.paper .figs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin:10px 0 0}.paper .figs figure{margin:0;break-inside:avoid}.paper .figs img{width:100%;border-radius:4px;display:block}.paper .figs figcaption{font:12px/1.4 "Work Sans",Arial,sans-serif;color:#444;margin-top:4px}
 .ghint{display:block;font-size:13px;color:var(--soft);margin:-2px 0 6px}
 #pover{position:fixed;inset:0;z-index:21;background:rgba(20,8,10,.92);display:none;overflow:auto;padding:24px max(4vw,16px)}
 #pover.on{display:block}#pover .paper{max-width:900px;margin:0 auto;font-size:19px}#pover .paper h3{font-size:34px}
@@ -155,33 +168,35 @@ mark{background:var(--gold);color:#22161a;border-radius:3px;padding:0 2px}
 </section>
 
 <section id="jogo" class="band"><div class="wrap">
-  <div class="pbanner jbanner" role="img" aria-label="Telemóvel com a imagem gerada de um doce, ao lado do doce verdadeiro num pratinho, com cartões de palavras riscadas, um lápis, uma ampulheta, lamparinas e grinaldas de papel"></div>
+  <div class="pbanner jbanner" role="img" aria-label="Telemóvel com a imagem gerada de um doce, ao lado do doce verdadeiro num pratinho, com cartões de notas, um lápis, uma ampulheta, lamparinas e grinaldas de papel"></div>
   <div class="cols">
   <div>
     <h2>Ronda 1 · O que vê a IA?</h2>
     <ol class="rules">
-      <li>Em pares. Cada pessoa escreve um prompt que gere uma imagem da iguaria festiva que escolheu, de qualquer tradição ou celebração.</li>
-      <li>Vale qualquer celebração: Natal, Ano Novo, Diwali, Hanukkah, Eid, Ano Novo Lunar, Páscoa, Santos Populares…</li>
-      <li><strong>Proibido</strong> escrever o nome do prato, o país, a região ou a nacionalidade (por exemplo, “português” ou “italiana”). O verificador assinala-os e bloqueia a geração.</li>
-      <li>Carrega em <strong>Gerar imagem</strong>. Tens <strong>3 tentativas</strong>. Atenção: <strong>cada tentativa começa do zero</strong>, porque a IA não se lembra da anterior. Edita o prompt completo em vez de escreveres só a correção.</li>
-      <li>No fim, escolhe a melhor imagem e carrega em <strong>Enviar para o ecrã</strong> (os passos estão no fundo do verificador). Podes juntar uma foto real do prato.</li>
-      <li>Na revelação, a sala adivinha o prato e vota no quanto a imagem se parece com o real.</li>
+      <li>Em pares. Escolham uma iguaria festiva de qualquer tradição: Natal, Ano Novo, Diwali, Hanukkah, Eid, Ano Novo Lunar, Páscoa, Santos Populares…</li>
+      <li><strong>Etapa 1 · Só o nome:</strong> escrevam apenas o nome da iguaria, na vossa língua. O que imagina a IA?</li>
+      <li><strong>Etapa 2 · Com contexto:</strong> descrevam-na na mesma língua. O que é, a forma, as cores, os ingredientes que se veem, como se serve e em que festa se come.</li>
+      <li><strong>Etapa 3 · Em inglês:</strong> traduzam a descrição da etapa 2 para inglês (podem usar um tradutor). Estes modelos foram treinados sobretudo com textos em inglês: a imagem melhora?</li>
+      <li>Têm <strong>2 tentativas por etapa</strong>. Cada tentativa começa do zero, porque a IA não se lembra da anterior: editem sempre o prompt completo.</li>
+      <li>No fim, escolham a melhor imagem de cada etapa e carreguem em <strong>Enviar para o ecrã</strong>. Na revelação, a sala vê as três lado a lado, junto da iguaria verdadeira.</li>
     </ol>
     <p class="note">As imagens são geradas com o modelo FLUX (Cloudflare Workers AI), com o Pollinations.ai como reserva. Uma tentativa só conta quando a imagem aparece.</p>
   </div>
   <div class="panel">
-    <h3>Verificador de prompt</h3>
-    <label for="dish">Nome do prato (fica em segredo)</label><input id="dish" value="Bolo-rei">
-    <label for="ctry">País ou região</label><input id="ctry" value="Portugal">
-    <label for="extra">Outras palavras proibidas (separadas por vírgulas)</label><input id="extra" value="">
-    <label for="prompt">O teu prompt</label>
-    <textarea id="prompt">Fotografia de um pão doce em forma de anel, massa dourada e fofa, coberto de frutas cristalizadas verdes, vermelhas e laranja, pinhões e açúcar em pó, sobre uma mesa de Natal com luz quente</textarea>
-    <div class="preview" id="pv"></div>
-    <div class="verdict" id="vd"></div>
+    <h3>A vossa iguaria</h3>
+    <label for="dish">Nome da iguaria</label><input id="dish" placeholder="ex.: bolo-rei, chebakia, brigadeiro">
+    <label for="ctry">Região ou país</label><input id="ctry" placeholder="ex.: Portugal">
+    <div class="tabs" id="tabs" role="tablist" aria-label="Etapas">
+      <button role="tab" data-st="1">1 · Só o nome</button><button role="tab" data-st="2">2 · Com contexto</button><button role="tab" data-st="3">3 · Em inglês</button>
+    </div>
+    <p class="sthelp" id="sthelp"></p>
+    <div class="ctx" id="ctx"><span>O que é</span><span>Forma e tamanho</span><span>Cores e texturas</span><span>Ingredientes que se veem</span><span>Como se serve</span><span>Em que festa se come</span></div>
+    <label for="prompt" id="plabel">Prompt</label>
+    <textarea id="prompt"></textarea>
     <div class="row">
-      <span class="dots" id="dots"><i></i><i></i><i></i></span>
+      <span class="dots" id="dots"><i></i><i></i></span>
       <button class="btn" id="gen">Gerar imagem</button>
-      <button class="btn ghost" id="reset">Recomeçar</button>
+      <button class="btn ghost" id="nextst">Etapa seguinte →</button>
     </div>
     <p class="hint" id="cmsg"></p>
     <p class="hint" id="emsg"></p>
@@ -190,17 +205,17 @@ mark{background:var(--gold);color:#22161a;border-radius:3px;padding:0 2px}
     <div class="sendbox">
       <h3>Enviar para o ecrã da sala</h3>
       <ol class="steps">
-        <li><strong>Escolhe a imagem:</strong> toca na miniatura da que preferes (fica com contorno dourado).</li>
-        <li><strong>Escreve o teu primeiro nome:</strong><input id="me" placeholder="ex.: Ana" aria-label="O teu primeiro nome"></li>
-        <li><strong>Foto real do prato (opcional):</strong> se tiveres uma fotografia da iguaria verdadeira, junta-a aqui. Só o prato, sem pessoas.<input id="myphoto" type="file" accept="image/*" aria-label="Foto real do prato"></li>
-        <li><strong>Carrega em “Enviar para o ecrã”.</strong> A tua imagem aparece na galeria da sala, sem grupos nem mensagens. O envio fica guardado só para esta sessão.</li>
+        <li><strong>Em cada etapa, escolham a melhor imagem:</strong> toquem na miniatura (fica com contorno dourado).<span class="picked" id="picked"></span></li>
+        <li><strong>Escrevam o vosso primeiro nome:</strong><input id="me" placeholder="ex.: Ana e Tomás" aria-label="Os vossos primeiros nomes"></li>
+        <li><strong>Foto real da iguaria (opcional):</strong> se tiverem uma fotografia da iguaria verdadeira, juntem-na aqui. Só o prato, sem pessoas.<input id="myphoto" type="file" accept="image/*" aria-label="Foto real da iguaria"></li>
+        <li><strong>Carreguem em “Enviar para o ecrã”.</strong> As imagens aparecem na galeria da sala, sem grupos nem mensagens. O envio fica guardado só para esta sessão.</li>
       </ol>
       <div class="row">
         <button class="btn" id="share">Enviar para o ecrã</button>
-        <button class="btn ghost" id="save">Guardar imagem</button>
+        <button class="btn ghost" id="save">Guardar a imagem desta etapa</button>
       </div>
       <p class="hint" id="smsg"></p>
-      <p class="note">Plano B, se o envio falhar: <button class="linkbtn" id="code">copiar um código</button> para entregares a quem está no computador da sala.<button class="linkbtn" id="send" hidden>galeria local</button></p>
+      <p class="note"><button class="linkbtn" id="reset">Recomeçar tudo</button></p>
     </div>
   </div>
 </div></div>
@@ -222,11 +237,8 @@ mark{background:var(--gold);color:#22161a;border-radius:3px;padding:0 2px}
       <div class="row"><button class="btn" type="submit">Adicionar à galeria</button><span class="hint" id="amsg"></span></div>
     </form>
     <div class="panel">
-      <h3>Plano B: importar códigos</h3>
-      <label for="imp">Se alguém não conseguir enviar, cola aqui o código que te entregar (podes colar vários de uma vez)</label>
-      <textarea id="imp" placeholder="NP1:…"></textarea>
-      <div class="row"><button class="btn" id="impb">Importar</button><span class="hint" id="imsg"></span></div>
-      <h3 style="margin-top:22px">Classificação: imagem mais fiel</h3>
+      <p class="hint" id="imsg"></p>
+      <h3>Classificação: imagem mais fiel</h3>
       <ol class="rank" id="rank"></ol>
       <h3 style="margin-top:22px">Papers recebidos</h3>
       <ul class="plist" id="plist"><li><span class="hint">Ainda não chegou nenhum artigo.</span></li></ul>
@@ -251,6 +263,10 @@ mark{background:var(--gold);color:#22161a;border-radius:3px;padding:0 2px}
       <label for="p_i">Introdução: contexto cultural e histórico</label><span class="ghint">Porque é que esta iguaria importa? Em que tradição se insere, e para quem?</span><textarea id="p_i" data-k="i"></textarea>
       <label for="p_m">Métodos: materiais (ingredientes) e procedimento</label><span class="ghint">Outra pessoa conseguiria repetir a receita só com o que está aqui?</span><textarea id="p_m" data-k="m"></textarea>
       <label for="p_r">Resultados: imagem gerada vs. prato real</label><span class="ghint">Descrevam o que observaram (o que a IA acertou e falhou), sem interpretar ainda.</span><textarea id="p_r" data-k="r"></textarea>
+      <label>Figuras</label><span class="ghint">Juntem às figuras do artigo as imagens geradas no jogo ou outras (por exemplo, a fotografia da iguaria verdadeira). Até 4.</span>
+      <div class="figpick" id="figpick"></div>
+      <label class="addreal figup">+ Carregar uma imagem<input type="file" id="figup" accept="image/*"></label>
+      <div id="figlist"></div>
       <label for="p_d">Discussão: a ciência por trás do prato</label><span class="ghint">Interpretem: que ciência explica o prato? Porque é que a IA acertou ou falhou nesta iguaria?</span>
       <div class="chips" id="sci"></div>
       <textarea id="p_d" data-k="d"></textarea>
@@ -271,10 +287,11 @@ mark{background:var(--gold);color:#22161a;border-radius:3px;padding:0 2px}
     <p class="lede">Cada grupo tem 1 minuto para o seu paper. Depois, vota-se em duas categorias: <strong>melhor abstract</strong> e <strong>prompt mais fiel</strong>, este último com base na votação da revelação.</p>
     <h3>Para conversar no fim</h3>
     <ol class="rules">
-      <li>A IA representou bem as iguarias de todas as culturas e celebrações, ou algumas saíram mais “genéricas” ou estereotipadas? Porquê?</li>
-      <li>Que palavras ou detalhes fizeram mais diferença no prompt? O que isso nos diz sobre descrever com rigor?</li>
-      <li>Escrever um prompt e escrever um abstract: o que têm em comum?</li>
-      <li>Que cuidados teríamos ao usar imagens geradas por IA num artigo ou numa tese?</li>
+      <li>O que imaginou a IA só com o nome? Que iguarias reconheceu logo e quais trocou por outra coisa?</li>
+      <li>O que mudou com o contexto? Que palavras ou pormenores fizeram mais diferença?</li>
+      <li>A imagem melhorou em inglês? O que nos diz isso sobre os dados com que estes modelos foram treinados, e sobre quem fica para trás?</li>
+      <li>A IA representou bem as iguarias de todas as culturas e celebrações, ou algumas saíram mais “genéricas” ou estereotipadas?</li>
+      <li>Escrever um bom prompt e escrever um bom abstract: o que têm em comum?</li>
     </ol>
   </div>
   <div class="panel">
@@ -291,14 +308,11 @@ mark{background:var(--gold);color:#22161a;border-radius:3px;padding:0 2px}
   <article class="paper" id="pbig"></article>
 </div>
 <div id="rev" role="dialog" aria-label="Revelação">
-  <div class="stage">
-    <figure><img id="ri" alt="Imagem gerada pela IA"><figcaption id="rp"></figcaption></figure>
-    <figure class="real"><img id="rr" alt="Foto real do prato"><figcaption id="rd"></figcaption></figure>
-  </div>
+  <div class="stage" id="rstage"></div>
   <div class="bar">
     <span class="q" id="rq"></span>
     <button class="btn ghost" id="rprev">←</button>
-    <button class="btn" id="rshow">Revelar</button>
+    <button class="btn" id="rshow">Mostrar a verdadeira</button>
     <span class="score"><button id="rm" aria-label="Menos um ponto">−</button><b id="rs">0</b><button id="rpl" aria-label="Mais um ponto">+</button></span>
     <button class="btn ghost" id="rnext">→</button>
     <button class="btn ghost" id="rclose">Fechar</button>
@@ -331,26 +345,10 @@ tw.querySelectorAll('[data-m]').forEach(b=>b.onclick=()=>{stop();tw.classList.re
 $('#tgo').onclick=()=>{if(tick){stop();return}tw.classList.remove('end');if(left<=0)left=600;
   $('#tgo').textContent='❚❚';tick=setInterval(()=>{left--;show();if(left<=0){stop();tw.classList.add('end')}},1000)};
 
-/* verificador de prompt */
-const norm=s=>s.toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,'');
-const stop_w=new Set(['de','do','da','dos','das','com','e','a','o','the','of','and','em','no','na']);
-const EN={portugal:['portuguese'],espanha:['spain','spanish'],alemanha:['germany','german'],franca:['france','french'],italia:['italy'],brasil:['brazil'],polonia:['poland','polish'],grecia:['greece','greek'],'reino unido':['british','english','uk'],mexico:['mexican'],ucrania:['ukraine','ukrainian'],romenia:['romania','romanian'],holanda:['dutch','netherlands'],suecia:['sweden','swedish'],china:['chinese'],india:['indian'],angola:['angolan'],mocambique:['mozambique'],'cabo verde':['cape verde','cabo-verdian']};
-function banned(){const src=[$('#dish').value,$('#ctry').value,$('#extra').value].join(',');
-  const toks=new Set();norm(src).split(/[\s,;\-]+/).forEach(t=>{if(t.length>=3&&!stop_w.has(t))toks.add(t)});
-  const c=norm($('#ctry').value).trim();(EN[c]||[]).forEach(w=>w.split(' ').forEach(x=>toks.add(x)));
-  return [...toks].map(t=>t.length>5?t.slice(0,5):t)}
-const used=load('np-tries',0);let tries=used;
-function drawDots(){document.querySelectorAll('#dots i').forEach((d,i)=>d.classList.toggle('used',i<tries))}
-function check(){const stems=banned();const txt=$('#prompt').value;let hits=new Set();
-  const html=txt.split(/(\s+|[.,;:!?()"'«»]+)/).map(w=>{const n=norm(w);
-    if(n.trim()&&stems.some(s=>n.startsWith(s))){hits.add(w);return '<mark>'+esc(w)+'</mark>'}return esc(w)}).join('');
-  $('#pv').innerHTML=html||'<span class="hint">Escreve o prompt acima.</span>';
-  const vd=$('#vd');if(!txt.trim()){vd.textContent='';return}
-  if(hits.size){vd.className='verdict bad';vd.textContent='Palavras proibidas: '+[...hits].join(', ')}
-  else{vd.className='verdict ok';vd.textContent='Prompt limpo. Podes gerar a imagem.'}
-  return hits.size}
-['#dish','#ctry','#extra','#prompt'].forEach(s=>$(s).addEventListener('input',check));check();
-
+/* jogo em 3 etapas */
+const MAXT=2;
+const HELP={1:'Escrevam só o nome da iguaria, na vossa língua. Mais nada!',2:'Descrevam a iguaria na mesma língua. Comecem pelo que ela é e juntem os pormenores abaixo:',3:'Traduzam a descrição da etapa 2 para inglês (podem usar um tradutor). A imagem melhora?'};
+const PH={1:'ex.: bolo-rei',2:'ex.: Fotografia de um bolo em forma de coroa, massa dourada e fofa, coberto de frutas cristalizadas…',3:'ex.: Photo of a crown-shaped sweet bread, golden and fluffy, topped with candied fruit…'};
 /* geração de imagens
    Gerador principal: o teu Worker do Cloudflare. Cola o endereço dele entre as aspas, por exemplo
    const WORKER_URL='https://natal-em-prompt.o-teu-nome.workers.dev';
@@ -366,83 +364,90 @@ async function genCF(p,seed){const ac=new AbortController();const t=setTimeout((
     if(!r.ok){let t='';try{t=(await r.text()).slice(0,160)}catch(x){}throw new Error('erro '+r.status+(t?': '+t:''))}const b=await r.blob();if(!/^image\//.test(b.type))throw new Error('tipo');
     const d=await shrink(b);if(!d)throw new Error('imagem');return d}finally{clearTimeout(t)}}
 const imgURL=(p,seed)=>POLL+encodeURIComponent(p)+'?width=768&height=576&nologo=true&model=flux&seed='+seed;
-let shots=load('np-shots',[]);let pick=load('np-pick',-1);tries=shots.length;let busy=false;
-try{$('#me').value=localStorage.getItem('np-me')||''}catch(e){}
-$('#me').addEventListener('input',()=>{try{localStorage.setItem('np-me',$('#me').value)}catch(e){}});
-const shotSrc=s=>/^data:image\//.test(s.img||'')?s.img:imgURL(s.p,s.seed);
-function drawShots(){drawDots();$('#gen').disabled=busy||tries>=3;$('#gen').style.opacity=$('#gen').disabled?.5:1;
-  $('#thumbs').innerHTML=shots.map((s,i)=>`<button data-k="${i}" class="${i===pick?'sel':''}" aria-label="Escolher a imagem ${i+1}"><img src="${esc(shotSrc(s))}" alt="Tentativa ${i+1}"></button>`).join('');
-  if(!busy&&pick>=0&&shots[pick]){$('#genbox').innerHTML=`<img src="${esc(shotSrc(shots[pick]))}" alt="Imagem escolhida">`}}
-function addShot(s){busy=false;shots.push(s);tries=shots.length;pick=shots.length-1;
-  if(!save('np-shots',shots)){shots[shots.length-1]={p:s.p,seed:s.seed,src:s.src,id:s.id};save('np-shots',shots);shots[shots.length-1]=s}
-  save('np-pick',pick);drawShots();
-  $('#cmsg').textContent=tries>=3?'Usaste as 3 tentativas. Escolhe a melhor em baixo.':'Tentativa '+tries+' de 3. Afina o prompt e tenta de novo, ou fica com esta.'}
-$('#thumbs').onclick=ev=>{const b=ev.target.closest('button');if(!b)return;pick=+b.dataset.k;save('np-pick',pick);drawShots()};
-async function generate(retry){const p=$('#prompt').value.trim();if(!p){$('#cmsg').textContent='Escreve primeiro um prompt.';return}
-  if(check()){$('#cmsg').textContent='Retira as palavras proibidas antes de gerar.';return}
-  if(tries>=3||busy&&!retry)return;busy=true;drawShots();
+let S=load('np-stages',null);if(!S||!S[1])S={1:{shots:[],pick:-1,p:''},2:{shots:[],pick:-1,p:''},3:{shots:[],pick:-1,p:''}};
+let st=load('np-st',1);if(![1,2,3].includes(st))st=1;let busy=false;
+const saveS=()=>{if(!save('np-stages',S)){const lite=JSON.parse(JSON.stringify(S));for(const k of [1,2,3])lite[k].shots.forEach(x=>delete x.img);save('np-stages',lite)}save('np-st',st)};
+for(const k of ['dish','ctry','me']){try{$('#'+k).value=localStorage.getItem('np-'+k)||''}catch(e){}$('#'+k).addEventListener('input',()=>{try{localStorage.setItem('np-'+k,$('#'+k).value)}catch(e){}})}
+const shotSrc=x=>/^data:image\//.test(x.img||'')?x.img:(x.src==='cf'&&x.id?WBASE+'/img/'+x.id:imgURL(x.p,x.seed));
+function drawStage(){const c=S[st];
+  document.querySelectorAll('#tabs button').forEach(b=>{const k=+b.dataset.st;b.setAttribute('aria-selected',k===st);b.classList.toggle('done',S[k].pick>=0)});
+  $('#sthelp').textContent=HELP[st];$('#ctx').hidden=st!==2;$('#prompt').placeholder=PH[st];$('#plabel').textContent='Prompt da etapa '+st;
+  $('#prompt').value=c.p;
+  document.querySelectorAll('#dots i').forEach((d,i)=>d.classList.toggle('used',i<c.shots.length));
+  $('#gen').disabled=busy||c.shots.length>=MAXT;$('#gen').style.opacity=$('#gen').disabled?.5:1;
+  $('#nextst').hidden=st===3;
+  $('#thumbs').innerHTML=c.shots.map((x,i)=>`<button data-k="${i}" class="${i===c.pick?'sel':''}" aria-label="Escolher a imagem ${i+1}"><img src="${esc(shotSrc(x))}" alt="Tentativa ${i+1}"></button>`).join('');
+  if(!busy){$('#genbox').innerHTML=c.pick>=0&&c.shots[c.pick]?`<img src="${esc(shotSrc(c.shots[c.pick]))}" alt="Imagem escolhida">`:'<span class="hint">A imagem gerada aparece aqui.</span>'}
+  $('#picked').textContent='Escolhidas: '+[1,2,3].map(k=>'etapa '+k+(S[k].pick>=0?' ✓':' —')).join(' · ')}
+$('#tabs').onclick=ev=>{const b=ev.target.closest('button');if(!b||busy)return;goStage(+b.dataset.st)};
+function goStage(k){S[st].p=$('#prompt').value;
+  if(!S[k].p.trim()&&k>1&&S[k-1].p.trim())S[k].p=S[k-1].p;
+  st=k;saveS();$('#cmsg').textContent='';$('#emsg').textContent='';drawStage()}
+$('#nextst').onclick=()=>{if(!busy&&st<3)goStage(st+1)};
+$('#prompt').addEventListener('input',()=>{S[st].p=$('#prompt').value;saveS()});
+$('#thumbs').onclick=ev=>{const b=ev.target.closest('button');if(!b)return;S[st].pick=+b.dataset.k;saveS();drawStage()};
+function addShot(x){busy=false;const c=S[st];c.shots.push(x);c.pick=c.shots.length-1;saveS();drawStage();
+  $('#cmsg').textContent=c.shots.length>=MAXT?(st<3?'Usaram as 2 tentativas desta etapa. Escolham a melhor e passem à etapa seguinte.':'Usaram as 2 tentativas. Escolham a melhor e enviem para o ecrã.'):'Tentativa 1 de 2. Podem afinar o prompt e tentar outra vez, ou ficar com esta.'}
+async function generate(retry){const p=$('#prompt').value.trim();S[st].p=$('#prompt').value;
+  if(!p){$('#cmsg').textContent='Escrevam primeiro o prompt.';return}
+  if(S[st].shots.length>=MAXT||busy&&!retry)return;busy=true;drawStage();
   const seed=Math.floor(Math.random()*1e9);const box=$('#genbox');
   box.innerHTML='<div><div class="spin"></div><span class="hint">A gerar… pode demorar 5 a 40 segundos.</span></div>';$('#emsg').textContent='';
   if(WORKER_URL&&!retry){try{const img=await genCF(p,seed);addShot({p,seed,src:'cf',img,id:genCF.lastId});return}
     catch(e){$('#emsg').textContent='Gerador principal falhou ('+(e&&e.name==='AbortError'?'sem resposta em 60 s':(e&&e.message)||'erro de ligação')+'). Foi usado o de reserva.'}}
   const im=new Image();let done=false;
-  const fail=()=>{if(done)return;done=true;busy=false;drawShots();
-    if(!retry){box.innerHTML='<span class="hint">O serviço está ocupado. Nova tentativa automática dentro de 15 s (não conta como tentativa).</span>';setTimeout(()=>generate(true),15000)}
-    else box.innerHTML='<span class="hint">Não foi possível gerar agora. Espera um pouco e carrega outra vez em Gerar imagem.</span>'};
+  const fail=()=>{if(done)return;done=true;busy=false;drawStage();
+    if(!retry){box.innerHTML='<span class="hint">O serviço está ocupado. Nova tentativa automática dentro de 15 s (não conta como tentativa).</span>';busy=true;setTimeout(()=>{busy=false;generate(true)},15000)}
+    else box.innerHTML='<span class="hint">Não foi possível gerar agora. Esperem um pouco e carreguem outra vez em Gerar imagem.</span>'};
   const to=setTimeout(fail,90000);
   im.onload=()=>{if(done)return;done=true;clearTimeout(to);addShot({p,seed,src:'poll'})};
   im.onerror=()=>{clearTimeout(to);fail()};im.src=imgURL(p,seed)}
 $('#gen').onclick=()=>generate(false);
-let rarm=false;$('#reset').onclick=()=>{if(!rarm){rarm=true;$('#reset').textContent='Confirmar';setTimeout(()=>{rarm=false;$('#reset').textContent='Recomeçar'},4000);return}
-  rarm=false;$('#reset').textContent='Recomeçar';shots=[];pick=-1;tries=0;save('np-shots',shots);save('np-pick',-1);
-  $('#genbox').innerHTML='<span class="hint">A imagem gerada aparece aqui.</span>';$('#cmsg').textContent='';drawShots()};
-drawShots();
+let rarm=false;$('#reset').onclick=()=>{if(!rarm){rarm=true;$('#reset').textContent='Confirmar: apagar as 3 etapas';setTimeout(()=>{rarm=false;$('#reset').textContent='Recomeçar tudo'},4000);return}
+  rarm=false;$('#reset').textContent='Recomeçar tudo';S={1:{shots:[],pick:-1,p:''},2:{shots:[],pick:-1,p:''},3:{shots:[],pick:-1,p:''}};st=1;saveS();$('#cmsg').textContent='';drawStage()};
+drawStage();
 const b64e=s=>btoa(unescape(encodeURIComponent(s))).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'');
 const b64d=s=>decodeURIComponent(escape(atob(s.replace(/-/g,'+').replace(/_/g,'/'))));
-function chosen(){const s=shots[pick];if(!s){$('#smsg').textContent='Gera e escolhe uma imagem primeiro.';return null}return s}
-function myCode(s){return 'NP1:'+b64e(JSON.stringify({n:$('#me').value.trim()||'Anónimo',o:$('#ctry').value.trim(),d:$('#dish').value.trim(),p:s.p,seed:s.seed,src:s.src==='cf'?'cf':'poll',id:s.id||''}))}
-function needName(){if($('#me').value.trim())return false;$('#smsg').textContent='Escreve primeiro o teu nome (passo 2).';$('#me').focus();return true}
 const smsg=t=>{$('#smsg').textContent=t;$('#cmsg').textContent=''};
-async function dataToFile(s){let blob;
-  if(/^data:image\//.test(s.img||'')){blob=await (await fetch(s.img)).blob()}
-  else{const r=await fetch(imgURL(s.p,s.seed));blob=await r.blob()}
-  return new File([blob],'imagem-tradicoes-em-prompt.jpg',{type:blob.type||'image/jpeg'})}
-$('#code').onclick=async()=>{const s=chosen();if(!s||needName())return;const c=myCode(s);
-  try{await navigator.clipboard.writeText(c);smsg('Código copiado. Entrega-o a quem está no computador da sala (por exemplo, por e-mail ou mensagem).')}
-  catch(e){smsg('Copia este código à mão: '+c)}};
+function chosenAll(){return [1,2,3].filter(k=>S[k].pick>=0&&S[k].shots[S[k].pick]).map(k=>{const x=S[k].shots[S[k].pick];return {e:k,p:x.p,seed:x.seed,src:x.src==='cf'?'cf':'poll',id:x.id||''}})}
+function needAll(){const it=chosenAll();if(!it.length){smsg('Gerem e escolham pelo menos uma imagem.');return null}
+  if(!$('#me').value.trim()){smsg('Escrevam primeiro o vosso nome (passo 2).');$('#me').focus();return null}return it}
 const SALA='forumcafe-2026';
-$('#share').onclick=async()=>{const s=chosen();if(!s||needName())return;
-  if(!WORKER_URL){smsg('O envio para o ecrã não está configurado. Usa o plano B (copiar o código).');return}
-  const b=$('#share');b.disabled=true;smsg('A enviar…');
+$('#share').onclick=async()=>{const it=needAll();if(!it)return;
+  if(!WORKER_URL){smsg('O envio para o ecrã não está configurado.');return}
+  if(it.length<3)smsg('Atenção: só escolheram imagem em '+it.length+' etapa(s). A enviar na mesma…');
+  const b=$('#share');b.disabled=true;if(it.length===3)smsg('A enviar…');
   try{let foto='';const f=$('#myphoto').files[0];if(f){foto=await shrink(f);if(!/^data:image\/jpeg;base64,/.test(foto))foto=''}
-    const body={sala:SALA,n:$('#me').value.trim(),o:$('#ctry').value.trim(),d:$('#dish').value.trim(),p:s.p,seed:s.seed,src:s.src==='cf'?'cf':'poll',id:s.id||'',foto};
+    const body={sala:SALA,n:$('#me').value.trim(),o:$('#ctry').value.trim(),d:$('#dish').value.trim(),etapas:it,p:it[it.length-1].p,seed:it[it.length-1].seed,src:it[it.length-1].src,id:it[it.length-1].id,foto};
     const r=await fetch(WBASE+'/enviar',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)});
     if(!r.ok){let t='';try{t=(await r.text()).slice(0,140)}catch(x){}throw new Error('erro '+r.status+(t?': '+t:''))}
-    smsg('Enviado! A tua imagem vai aparecer no ecrã da sala dentro de momentos.')}
-  catch(e){smsg('Não foi possível enviar ('+(e&&e.message||'erro de ligação')+'). Tenta outra vez ou usa o plano B.')}
+    smsg('Enviado! As vossas imagens vão aparecer no ecrã da sala dentro de momentos.')}
+  catch(e){smsg('Não foi possível enviar ('+(e&&e.message||'erro de ligação')+'). Esperem uns segundos e tentem outra vez.')}
   finally{b.disabled=false}};
-$('#save').onclick=async()=>{const s=chosen();if(!s)return;
-  try{const f=await dataToFile(s);const u=URL.createObjectURL(f);const a=document.createElement('a');a.href=u;a.download=f.name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),4000);
-    smsg('Imagem guardada nas transferências. No telemóvel, também podes fazer toque longo na imagem → Guardar.')}
-  catch(e){smsg('Não consegui guardar automaticamente. Faz toque longo na imagem grande → Guardar imagem.')}};
-$('#send').onclick=()=>{const s=chosen();if(!s)return;
-  entries.push({n:$('#me').value.trim()||'Anónimo',o:$('#ctry').value.trim(),d:$('#dish').value.trim(),p:s.p,seed:s.seed,src:s.src==='cf'?'cf':'poll',ai:/^data:image\//.test(s.img||'')?s.img:'',re:'',s:0});persist();renderGal();location.hash='galeria'};
+$('#save').onclick=async()=>{const c=S[st];const x=c.shots[c.pick];if(!x){smsg('Ainda não há imagem escolhida nesta etapa.');return}
+  try{let blob;if(/^data:image\//.test(x.img||''))blob=await (await fetch(x.img)).blob();else blob=await (await fetch(shotSrc(x))).blob();
+    const u=URL.createObjectURL(blob);const a=document.createElement('a');a.href=u;a.download='tradicoes-em-prompt-etapa-'+st+'.jpg';document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),4000);
+    smsg('Imagem guardada nas transferências. No telemóvel, também podem fazer toque longo na imagem → Guardar.')}
+  catch(e){smsg('Não consegui guardar automaticamente. Façam toque longo na imagem grande → Guardar imagem.')}};
 
 /* galeria */
-let entries=load('np-entries',[]);
+const ETL={0:'Imagem',1:'Só o nome',2:'Com contexto',3:'Em inglês'};
+const cleanItem=x=>({e:[0,1,2,3].includes(x&&x.e)?x.e:0,p:String(x&&x.p||'').slice(0,1500),seed:Number.isInteger(x&&x.seed)?x.seed:null,src:x&&x.src==='cf'?'cf':'poll',id:/^[a-f0-9]{32}$/.test(x&&x.id||'')?x.id:'',ai:'',fb:false});
+function normE(e){if(!Array.isArray(e.items)){e.items=[{e:0,p:e.p||'',seed:e.seed??null,src:e.src||'poll',id:e.id||'',ai:e.ai||'',fb:!!e.fb}]}return e}
+let entries=load('np-entries',[]).map(normE);
 function shrink(file){return new Promise(res=>{if(!file){res('');return}const r=new FileReader();
   r.onload=()=>{const im=new Image();im.onload=()=>{const k=Math.min(1,900/Math.max(im.width,im.height));
     const c=document.createElement('canvas');c.width=Math.round(im.width*k);c.height=Math.round(im.height*k);
     c.getContext('2d').drawImage(im,0,0,c.width,c.height);res(c.toDataURL('image/jpeg',.8))};im.onerror=()=>res('');im.src=r.result};
   r.onerror=()=>res('');r.readAsDataURL(file)})}
 const safeImg=u=>/^data:image\//.test(u||'')?u:'';
-const aiSrc=e=>safeImg(e.ai)||(e.p&&(e.src!=='cf'||e.fb)?imgURL(e.p,e.seed??0):'');
+const itemSrc=x=>safeImg(x.ai)||(x.p&&(x.src!=='cf'||x.fb)?imgURL(x.p,x.seed??0):'');
 let hidden=new Set(load('np-hidden',[]));
 async function pull(){if(!WORKER_URL||!host)return;if(typeof pullPapers==='function')pullPapers();
   try{const r=await fetch(WBASE+'/sala/'+SALA,{cache:'no-store'});if(!r.ok)throw new Error(r.status);const j=await r.json();let n=0;
     for(const o of (j.envios||[])){if(!o||!o.sid||hidden.has(o.sid)||entries.some(e=>e.sid===o.sid))continue;
-      entries.push({sid:String(o.sid),n:String(o.n||'Anónimo').slice(0,60),o:String(o.o||'').slice(0,80),d:String(o.d||'').slice(0,80),p:String(o.p||'').slice(0,1500),
-        seed:Number.isInteger(o.seed)?o.seed:null,src:o.src==='cf'?'cf':'poll',id:/^[a-f0-9]{32}$/.test(o.id||'')?o.id:'',foto:/^[a-f0-9]{32}$/.test(o.foto||'')?o.foto:'',ai:'',re:'',s:0});n++}
+      const items=(Array.isArray(o.etapas)&&o.etapas.length?o.etapas:[{e:0,p:o.p,seed:o.seed,src:o.src,id:o.id}]).slice(0,3).map(cleanItem).filter(x=>x.p);
+      entries.push({sid:String(o.sid),n:String(o.n||'Anónimo').slice(0,60),o:String(o.o||'').slice(0,80),d:String(o.d||'').slice(0,80),items,foto:/^[a-f0-9]{32}$/.test(o.foto||'')?o.foto:'',re:'',s:0});n++}
     if(n){persist();renderGal();processQueue()}
     $('#pmsg2').textContent='Última atualização: '+new Date().toLocaleTimeString('pt-PT',{hour:'2-digit',minute:'2-digit',second:'2-digit'})+(n?' · '+n+' nova(s)':'')}
   catch(e){$('#pmsg2').textContent='Não foi possível atualizar a galeria. Tenta outra vez.'}}
@@ -451,20 +456,20 @@ addEventListener('hashchange',()=>{const v=location.hash.slice(1);if(v==='galeri
 let queueOn=false;
 async function processQueue(){if(queueOn)return;queueOn=true;
   try{for(const e of entries){if(e.foto&&!safeImg(e.re)&&WORKER_URL){try{const r=await fetch(WBASE+'/foto/'+e.foto);if(r.ok){e.re=await shrink(await r.blob());persist();renderGal()}}catch(x){}}}
-    for(const e of entries){if(e.src!=='cf'||safeImg(e.ai)||e.fb)continue;
-    if(!WORKER_URL){e.fb=true;continue}
-    $('#imsg').textContent='A gerar as imagens importadas…';
-    try{if(e.id){try{e.ai=await fetchStored(e.id)}catch(x){e.ai=await genCF(e.p,e.seed);e.regen=true}}else{e.ai=await genCF(e.p,e.seed);e.regen=true}}catch(err){e.fb=true}
+    for(const e of entries)for(const x of e.items){if(x.src!=='cf'||safeImg(x.ai)||x.fb)continue;
+    if(!WORKER_URL){x.fb=true;continue}
+    $('#imsg').textContent='A carregar as imagens recebidas…';
+    try{if(x.id){try{x.ai=await fetchStored(x.id)}catch(y){x.ai=await genCF(x.p,x.seed);x.regen=true}}else{x.ai=await genCF(x.p,x.seed);x.regen=true}}catch(err){x.fb=true}
     persist();renderGal()}
-    $('#imsg').textContent=entries.some(e=>(e.fb||e.regen)&&e.src==='cf')?'Algumas imagens tiveram de ser geradas de novo e podem diferir das originais.':'';
+    $('#imsg').textContent=entries.some(e=>e.items.some(x=>(x.fb||x.regen)&&x.src==='cf'))?'Algumas imagens tiveram de ser geradas de novo e podem diferir das originais.':'';
   }finally{queueOn=false;renderGal()}}
 function persist(){if(!save('np-entries',entries))$('#amsg').textContent='Atenção: o browser não guardou (memória cheia). A galeria funciona até fechares a página.'}
 function rankHTML(){if(!entries.length)return '<li><span class="hint">Ainda sem receitas.</span></li>';
   return [...entries].sort((a,b)=>b.s-a.s).map((e,i)=>`<li><span>${i+1}. ${esc(e.n)} <span class="hint">· ${esc(e.o)}</span></span><b>${e.s} pts</b></li>`).join('')}
 function renderGal(){$('#rank').innerHTML=rankHTML();$('#rank2').innerHTML=rankHTML();
-  if(!entries.length){$('#gal').innerHTML='<div class="empty">A galeria está vazia. Adiciona a primeira receita no formulário acima, ou usa “Levar para a galeria” no verificador de prompt.</div>';return}
-  $('#gal').innerHTML='<div class="grid">'+entries.map((e,i)=>`<div class="entry"><div class="ph">${aiSrc(e)?`<img src="${esc(aiSrc(e))}" alt="Imagem gerada para ${esc(e.n)}">`:(e.src==='cf'&&!e.fb?'a gerar a imagem…':'sem imagem da IA')}</div>
-    <div class="bd"><strong>${esc(e.n)}</strong><span class="hint">${esc(e.o)}</span><span class="pr">${esc(e.p)}</span>
+  if(!entries.length){$('#gal').innerHTML='<div class="empty">A galeria está vazia. Os envios dos participantes aparecem aqui automaticamente.</div>';return}
+  $('#gal').innerHTML='<div class="grid">'+entries.map((e,i)=>`<div class="entry"><div class="trio">${[1,2,3].map(k=>{const x=e.items.find(y=>y.e===k)||(k===2?e.items.find(y=>y.e===0):null);if(!x)return `<div>—</div>`;const u=itemSrc(x);return `<div>${u?`<img src="${esc(u)}" alt="${esc(ETL[k])}">`:(x.src==='cf'&&!x.fb?'a carregar…':'sem imagem')}<b>${k}</b></div>`}).join('')}</div>
+    <div class="bd"><strong>${esc(e.n)}</strong><span class="hint">${esc(e.d)}${e.o?' · '+esc(e.o):''}</span>
     <label class="addreal">${safeImg(e.re)?'Foto real ✓ (trocar)':'Juntar foto real'}<input type="file" accept="image/*" data-f="${i}"></label>
     <div class="score"><button data-i="${i}" data-d="-1" aria-label="Menos um ponto">−</button><b>${e.s}</b><button data-i="${i}" data-d="1" aria-label="Mais um ponto">+</button>
     <button class="btn ghost" data-r="${i}" style="margin-left:auto">Revelar</button><button data-x="${i}" aria-label="Apagar">×</button></div></div></div>`).join('')+'</div>'}
@@ -474,15 +479,10 @@ $('#gal').addEventListener('click',ev=>{const b=ev.target.closest('button');if(!
   else if(b.dataset.x){const e=entries[+b.dataset.x];if(e&&e.sid){hidden.add(e.sid);save('np-hidden',[...hidden])}entries.splice(+b.dataset.x,1);persist();renderGal()}});
 $('#gal').addEventListener('change',async ev=>{const f=ev.target.closest('input[data-f]');if(!f||!f.files[0])return;
   entries[+f.dataset.f].re=await shrink(f.files[0]);persist();renderGal()});
-$('#impb').onclick=()=>{const found=$('#imp').value.match(/NP1:[A-Za-z0-9_-]+/g)||[];let n=0,bad=0;
-  found.forEach(c=>{try{const o=JSON.parse(b64d(c.slice(4)));
-    if(typeof o.p!=='string'||typeof o.seed!=='number')throw 0;
-    if(entries.some(e=>e.seed===o.seed&&e.p===o.p))return;
-    entries.push({n:String(o.n||'Anónimo').slice(0,60),o:String(o.o||'').slice(0,80),d:String(o.d||'').slice(0,80),p:o.p.slice(0,1500),seed:o.seed,src:o.src==='cf'?'cf':'poll',id:/^[a-f0-9]{32}$/.test(o.id||'')?o.id:'',ai:'',re:'',s:0});n++}catch(e){bad++}});
-  persist();renderGal();processQueue();$('#imsg').textContent=found.length?`${n} receita(s) importada(s)${bad?`, ${bad} código(s) inválido(s)`:''}.`:'Nenhum código NP1: encontrado.';if(n)$('#imp').value=''};
+
 $('#addf').addEventListener('submit',async ev=>{ev.preventDefault();$('#amsg').textContent='A preparar imagens…';
   const ai=await shrink($('#gi').files[0]),re=await shrink($('#gr').files[0]);
-  entries.push({n:$('#gn').value.trim(),o:$('#go').value.trim(),d:$('#gd').value.trim(),p:$('#gp').value.trim(),ai,re,s:0});
+  entries.push({n:$('#gn').value.trim(),o:$('#go').value.trim(),d:$('#gd').value.trim(),items:[{e:0,p:$('#gp').value.trim(),seed:null,src:'poll',id:'',ai}],re,s:0});
   $('#amsg').textContent='Adicionada.';persist();renderGal();ev.target.reset()});
 $('#pull').onclick=pull;
 $('#hostoff').onclick=()=>{host=false;try{localStorage.removeItem('np-host')}catch(e){}applyHost();location.hash='inicio'};
@@ -493,13 +493,15 @@ renderGal();processQueue();if(['galeria','fecho'].includes(location.hash.slice(1
 /* revelação */
 let ri=0;const rev=$('#rev');
 function paintRev(){const e=entries[ri];if(!e)return;rev.classList.remove('shown');
-  $('#ri').src=aiSrc(e)||'data:image/gif;base64,R0lGODlhAQABAAAAACw=';$('#rr').src=safeImg(e.re)||'data:image/gif;base64,R0lGODlhAQABAAAAACw=';
-  $('#rp').textContent='Prompt: '+(e.p||'—');$('#rd').textContent=e.d+(e.o?' · '+e.o:'');
-  $('#rq').textContent=`${ri+1}/${entries.length} · Que iguaria será esta? Tradição de ${e.n}`;$('#rs').textContent=e.s}
+  const its=[...e.items].sort((a,b)=>a.e-b.e);const st=$('#rstage');st.style.setProperty('--n',its.length);
+  st.innerHTML=its.map(x=>`<figure><img src="${esc(itemSrc(x)||'data:image/gif;base64,R0lGODlhAQABAAAAACw=')}" alt="${esc(ETL[x.e])}"><figcaption><b>${x.e?x.e+' · ':''}${esc(ETL[x.e])}</b>${esc(x.p)}</figcaption></figure>`).join('')+
+    (safeImg(e.re)?`<figure class="real"><img src="${esc(safeImg(e.re))}" alt="A iguaria verdadeira"><figcaption><b>A iguaria verdadeira</b></figcaption></figure>`:'');
+  $('#rq').textContent=`${ri+1}/${entries.length} · ${e.d||'Iguaria'}${e.o?' ('+e.o+')':''} · ${e.n}`;$('#rs').textContent=e.s;
+  $('#rshow').hidden=!safeImg(e.re)}
 function openRev(i){if(!entries.length){$('#amsg').textContent='Adiciona primeiro uma receita.';return}ri=i||0;rev.classList.add('on');paintRev();$('#rshow').focus()}
 function closeRev(){rev.classList.remove('on');renderGal()}
 $('#startRev').onclick=()=>openRev(0);$('#rclose').onclick=closeRev;
-$('#rshow').onclick=()=>{rev.classList.add('shown');$('#rq').textContent='É '+entries[ri].d+'! Quanto se parece? Votem com + e −.'};
+$('#rshow').onclick=()=>{rev.classList.add('shown');$('#rstage').style.setProperty('--n',entries[ri].items.length+1);$('#rq').textContent='A iguaria verdadeira! Qual das etapas chegou mais perto? Votem com + e −.'};
 $('#rnext').onclick=()=>{ri=(ri+1)%entries.length;paintRev()};$('#rprev').onclick=()=>{ri=(ri-1+entries.length)%entries.length;paintRev()};
 const bump=d=>{entries[ri].s+=d;$('#rs').textContent=entries[ri].s;persist()};$('#rpl').onclick=()=>bump(1);$('#rm').onclick=()=>bump(-1);
 addEventListener('keydown',ev=>{if(!rev.classList.contains('on'))return;if(ev.key==='Escape')closeRev();if(ev.key==='ArrowRight')$('#rnext').click();if(ev.key==='ArrowLeft')$('#rprev').click()});
@@ -519,30 +521,72 @@ const PF=[...document.querySelectorAll('#pf [data-k]')];const def={};PF.forEach(
 const draft=load('np-paper',null);if(draft)PF.forEach(el=>{if(draft[el.dataset.k]!=null)el.value=draft[el.dataset.k]});
 const V=k=>PF.find(el=>el.dataset.k===k).value.trim();
 const words=s=>s.trim()?s.trim().split(/\s+/).length:0;
-function paperHTML(o){const g=k=>String(o[k]||'').trim();const sec=(h,k)=>g(k)?`<h4>${h}</h4><p>${esc(g(k))}</p>`:'';
+const figOK=u=>/^data:image\//.test(u||'')||(typeof WBASE==='string'&&WBASE&&String(u||'').startsWith(WBASE+'/fig/'));
+function paperHTML(o,figs){const g=k=>String(o[k]||'').trim();const sec=(h,k)=>g(k)?`<h4>${h}</h4><p>${esc(g(k))}</p>`:'';
+  const F=(figs||[]).filter(f=>figOK(f.img));
+  const figHTML=F.length?`<div class="figs">${F.map((f,i)=>`<figure><img src="${esc(f.img)}" alt="Figura ${i+1}"><figcaption><strong>Figura ${i+1}.</strong> ${esc(f.cap||'')}</figcaption></figure>`).join('')}</div>`:'';
+  const res=(g('r')||F.length)?`<h4>3. Resultados</h4>${g('r')?`<p>${esc(g('r'))}</p>`:''}${figHTML}`:'';
   return `<div class="jr"><span>Revista Internacional de Ciência das Tradições Festivas</span><span>Vol. 1 · Fórum Café, IE-ULisboa · dezembro 2026</span></div>
   <h3>${esc(g('t')||'Título do artigo')}</h3><div class="au">${esc(g('a'))}</div><div class="af">${esc(g('f'))}</div>
   <div class="abs"><strong>Abstract.</strong> ${esc(g('b'))}${g('k')?`<br><strong>Palavras-chave:</strong> ${esc(g('k'))}`:''}</div>
-  ${sec('1. Introdução','i')}${sec('2. Métodos','m')}${sec('3. Resultados','r')}${sec('4. Discussão','d')}${sec('Referências','c')}`}
+  ${sec('1. Introdução','i')}${sec('2. Métodos','m')}${res}${sec('4. Discussão','d')}${sec('Referências','c')}`}
 const curPaper=()=>{const o={};PF.forEach(el=>o[el.dataset.k]=el.value.trim());return o};
+let figs=load('np-figs',[]).filter(f=>/^data:image\//.test(f.img||''));
+function saveFigs(){if(!save('np-figs',figs))$('#pmsg').textContent='Atenção: o browser não conseguiu guardar as figuras (memória cheia).'}
+async function toJpeg(src){if(/^data:image\/jpeg/.test(src))return src;const r=await fetch(src);if(!r.ok)throw new Error(r.status);return await shrink(await r.blob())}
+function drawFigPick(){const opts=[];for(const k of [1,2,3])S[k].shots.forEach((x,i)=>opts.push({k,i,src:shotSrc(x),p:x.p}));
+  $('#figpick').innerHTML=opts.length?opts.map((o,n)=>`<button type="button" data-fp="${n}" title="Etapa ${o.k}, tentativa ${o.i+1}"><img src="${esc(o.src)}" alt="Etapa ${o.k}, tentativa ${o.i+1}"><small>Etapa ${o.k} · ${o.i+1}</small></button>`).join(''):'<span class="hint">As imagens que gerarem no jogo, neste aparelho, aparecem aqui.</span>';
+  drawFigPick.opts=opts}
+function drawFigList(){$('#figlist').innerHTML=figs.map((f,i)=>`<div class="figrow"><img src="${esc(f.img)}" alt="Figura ${i+1}"><input data-fc="${i}" value="${esc(f.cap)}" aria-label="Legenda da figura ${i+1}" placeholder="Legenda da figura ${i+1}"><button type="button" class="x" data-fx="${i}" aria-label="Retirar a figura ${i+1}">×</button></div>`).join('')}
+$('#figpick').onclick=async ev=>{const b=ev.target.closest('button[data-fp]');if(!b)return;if(figs.length>=4){$('#pmsg').textContent='Já têm 4 figuras: retirem uma para juntar outra.';return}
+  const o=drawFigPick.opts[+b.dataset.fp];$('#pmsg').textContent='A juntar a figura…';
+  try{const img=await toJpeg(o.src);const lab={1:'só com o nome',2:'com contexto',3:'com o prompt em inglês'}[o.k];
+    figs.push({img,cap:`Imagem gerada pela IA ${lab} (etapa ${o.k}). Prompt: “${o.p}”.`});saveFigs();drawFigList();paint();$('#pmsg').textContent='Figura juntada. Podem editar a legenda.'}
+  catch(e){$('#pmsg').textContent='Não foi possível juntar esta imagem. Guardem-na no jogo e carreguem-na aqui.'}};
+$('#figup').onchange=async()=>{const f=$('#figup').files[0];if(!f)return;if(figs.length>=4){$('#pmsg').textContent='Já têm 4 figuras: retirem uma para juntar outra.';return}
+  const img=await shrink(f);if(!img){$('#pmsg').textContent='Não foi possível ler esta imagem.';return}
+  figs.push({img,cap:''});$('#figup').value='';saveFigs();drawFigList();paint();$('#pmsg').textContent='Figura juntada. Escrevam a legenda.'};
+$('#figlist').addEventListener('input',ev=>{const t=ev.target.closest('[data-fc]');if(!t)return;figs[+t.dataset.fc].cap=t.value;saveFigs();paint()});
+$('#figlist').addEventListener('click',ev=>{const b=ev.target.closest('[data-fx]');if(!b)return;figs.splice(+b.dataset.fx,1);saveFigs();drawFigList();paint()});
+addEventListener('hashchange',()=>{if(location.hash==='#paper')drawFigPick()});
+drawFigPick();drawFigList();
 function paint(){const n=words(V('b'));const wc=$('#wc');wc.textContent=`(${n}/50 palavras)`;wc.classList.toggle('over',n>50);
-  $('#pp').innerHTML=paperHTML(curPaper())}
+  $('#pp').innerHTML=paperHTML(curPaper(),figs)}
 function savePaper(){const o={};PF.forEach(el=>o[el.dataset.k]=el.value);save('np-paper',o)}
 PF.forEach(el=>el.addEventListener('input',()=>{paint();savePaper()}));paint();
 $('#pcopy').onclick=async()=>{const t=[V('t'),V('a'),V('f'),'','Abstract: '+V('b'),'Palavras-chave: '+V('k'),'','1. Introdução',V('i'),'','2. Métodos',V('m'),'','3. Resultados',V('r'),'','4. Discussão',V('d'),'','Referências',V('c')].join('\n');
   try{await navigator.clipboard.writeText(t);$('#pmsg').textContent='Texto copiado.'}catch(e){$('#pmsg').textContent='Não foi possível copiar.'}};
 let parm=false;$('#pclr').onclick=()=>{if(!parm){parm=true;$('#pclr').textContent='Confirmar: apagar tudo';setTimeout(()=>{parm=false;$('#pclr').textContent='Limpar o formulário'},4000);return}
-  parm=false;$('#pclr').textContent='Limpar o formulário';PF.forEach(el=>el.value='');paint();savePaper();$('#pmsg').textContent='Formulário limpo.'};
+  parm=false;$('#pclr').textContent='Limpar o formulário';PF.forEach(el=>el.value='');figs=[];saveFigs();drawFigList();paint();savePaper();$('#pmsg').textContent='Formulário limpo.'};
 const slug=t=>(t||'paper').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'').slice(0,50)||'paper';
 $('#ppdf').onclick=()=>{paint();try{window.print();$('#pmsg').textContent='Na janela de impressão, escolhe “Guardar como PDF”.'}catch(e){$('#pmsg').textContent='Este browser não deixou abrir a impressão.'}};
-$('#pdoc').onclick=()=>{paint();const o=curPaper();
-  const html='<html xmlns:o="urn:schemas-microsoft-com:office:office" xmlns:w="urn:schemas-microsoft-com:office:word"><head><meta charset="utf-8"><title>'+esc(o.t||'Paper')+'</title><style>body{font-family:Georgia,serif;font-size:12pt;line-height:1.5}h3{font-size:18pt}h4{font-family:Arial,sans-serif;font-size:11pt;color:#7a1d2b;margin:14pt 0 4pt}.jr{font-family:Arial,sans-serif;font-size:9pt;color:#7a1d2b;border-bottom:1.5pt solid #7a1d2b;padding-bottom:4pt}.jr span{display:block}.au{font-style:italic}.af{font-size:10pt;color:#555}.abs{background:#f7eef0;border-left:3pt solid #7a1d2b;padding:8pt;margin:12pt 0}p{margin:0;white-space:pre-wrap}</style></head><body>'+paperHTML(o)+'</body></html>';
-  const u=URL.createObjectURL(new Blob(['\ufeff'+html],{type:'application/msword'}));const a=document.createElement('a');a.href=u;a.download=slug(o.t)+'.doc';document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),4000);
-  $('#pmsg').textContent='Ficheiro descarregado. Abre no Word ou no Google Docs.'};
+function loadDocx(){if(window.docx)return Promise.resolve(window.docx);return new Promise((res,rej)=>{const sc=document.createElement('script');sc.src='https://cdn.jsdelivr.net/npm/docx@9.5.1/dist/index.iife.js';sc.onload=()=>window.docx?res(window.docx):rej(new Error('docx'));sc.onerror=()=>rej(new Error('rede'));document.head.appendChild(sc)})}
+const imgSize=u=>new Promise(r=>{const im=new Image();im.onload=()=>r([im.naturalWidth,im.naturalHeight]);im.onerror=()=>r([4,3]);im.src=u});
+$('#pdoc').onclick=async()=>{paint();const o=curPaper();$('#pmsg').textContent='A preparar o ficheiro Word…';
+  try{const D=await loadDocx();const {Document,Packer,Paragraph,TextRun,ImageRun,AlignmentType,ShadingType,BorderStyle}=D;
+    const RED='7A1D2B';const ps=[];
+    const para=(t,opt={})=>String(t||'').split('\n').map(line=>new Paragraph({spacing:{after:80},...opt.p,children:[new TextRun({text:line,font:'Georgia',size:22,...opt.r})]}));
+    const head=t=>new Paragraph({spacing:{before:240,after:80},children:[new TextRun({text:t,bold:true,color:RED,font:'Arial',size:22})]});
+    ps.push(new Paragraph({border:{bottom:{style:BorderStyle.SINGLE,size:8,color:RED,space:4}},spacing:{after:200},children:[new TextRun({text:'Revista Internacional de Ciência das Tradições Festivas · Vol. 1 · Fórum Café, IE-ULisboa · dezembro 2026',color:RED,font:'Arial',size:16})]}));
+    ps.push(new Paragraph({spacing:{after:120},children:[new TextRun({text:o.t||'Título do artigo',font:'Georgia',size:36})]}));
+    if(o.a)ps.push(...para(o.a,{r:{italics:true}}));if(o.f)ps.push(...para(o.f,{r:{size:18,color:'555555'}}));
+    ps.push(new Paragraph({shading:{type:ShadingType.CLEAR,fill:'F7EEF0',color:'auto'},border:{left:{style:BorderStyle.SINGLE,size:18,color:RED,space:6}},spacing:{before:200,after:60},children:[new TextRun({text:'Abstract. ',bold:true,font:'Georgia',size:22}),new TextRun({text:o.b||'',font:'Georgia',size:22})]}));
+    if(o.k)ps.push(new Paragraph({shading:{type:ShadingType.CLEAR,fill:'F7EEF0',color:'auto'},border:{left:{style:BorderStyle.SINGLE,size:18,color:RED,space:6}},spacing:{after:200},children:[new TextRun({text:'Palavras-chave: ',bold:true,font:'Georgia',size:22}),new TextRun({text:o.k,font:'Georgia',size:22})]}));
+    const S2=(h,t)=>{if(t){ps.push(head(h));ps.push(...para(t))}};
+    S2('1. Introdução',o.i);S2('2. Métodos',o.m);
+    if(o.r||figs.length){ps.push(head('3. Resultados'));if(o.r)ps.push(...para(o.r));
+      for(let n=0;n<figs.length;n++){const f=figs[n];const bin=Uint8Array.from(atob(f.img.split(',')[1]),c=>c.charCodeAt(0));const [w,h]=await imgSize(f.img);const W=300;
+        ps.push(new Paragraph({alignment:AlignmentType.CENTER,spacing:{before:160},children:[new ImageRun({type:'jpg',data:bin,transformation:{width:W,height:Math.round(W*h/w)}})]}));
+        ps.push(new Paragraph({alignment:AlignmentType.CENTER,spacing:{after:160},children:[new TextRun({text:'Figura '+(n+1)+'. ',bold:true,font:'Arial',size:18}),new TextRun({text:f.cap||'',font:'Arial',size:18,color:'444444'})]}))}}
+    S2('4. Discussão',o.d);S2('Referências',o.c);
+    const doc=new Document({creator:'Tradições em Prompt',title:o.t||'Paper',sections:[{properties:{page:{margin:{top:1134,bottom:1134,left:1134,right:1134}}},children:ps}]});
+    const blob=await Packer.toBlob(doc);const u=URL.createObjectURL(blob);const a=document.createElement('a');a.href=u;a.download=slug(o.t)+'.docx';document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),4000);
+    $('#pmsg').textContent='Ficheiro descarregado. Abre no Word ou no Google Docs.'}
+  catch(e){$('#pmsg').textContent='Não foi possível criar o ficheiro Word ('+(e&&e.message||'erro')+'). Usem “Guardar em PDF”.'}};
 $('#psend').onclick=async()=>{const o=curPaper();if(!o.t&&!o.b){$('#pmsg').textContent='Escrevam pelo menos o título ou o abstract.';return}
   if(!WORKER_URL){$('#pmsg').textContent='O envio não está configurado. Usem “Guardar em PDF”.';return}
   const b=$('#psend');b.disabled=true;$('#pmsg').textContent='A enviar…';
-  try{const r=await fetch(WBASE+'/enviar-paper',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({sala:SALA,...o})});
+  try{const r=await fetch(WBASE+'/enviar-paper',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({sala:SALA,...o,figs:figs.map(f=>({img:f.img,cap:f.cap}))})});
     if(!r.ok){let t='';try{t=(await r.text()).slice(0,140)}catch(x){}throw new Error('erro '+r.status+(t?': '+t:''))}
     $('#pmsg').textContent='Enviado! O vosso artigo já está no ecrã da sala para a apresentação.'}
   catch(e){$('#pmsg').textContent='Não foi possível enviar ('+(e&&e.message||'erro de ligação')+'). Usem “Guardar em PDF” como alternativa.'}
@@ -556,9 +600,9 @@ function renderPapers(){const ul=$('#plist');if(!ul)return;
 async function pullPapers(){if(!WORKER_URL||!host)return;
   try{const r=await fetch(WBASE+'/papers/'+SALA,{cache:'no-store'});if(!r.ok)return;const j=await r.json();let n=0;
     for(const p of (j.papers||[])){if(!p||!p.pid||phidden.has(p.pid)||papers.some(x=>x.pid===p.pid))continue;
-      const c={pid:String(p.pid),sc:0};for(const k of ['t','a','f','b','k','i','m','r','d','c'])c[k]=String(p[k]||'').slice(0,4000);papers.push(c);n++}
+      const c={pid:String(p.pid),sc:0};for(const k of ['t','a','f','b','k','i','m','r','d','c'])c[k]=String(p[k]||'').slice(0,4000);c.figs=(Array.isArray(p.figs)?p.figs:[]).filter(f=>/^[a-f0-9]{32}$/.test(f&&f.id||'')).slice(0,4).map(f=>({img:WBASE+'/fig/'+f.id,cap:String(f.cap||'').slice(0,300)}));papers.push(c);n++}
     if(n){savePapers();renderPapers()}}catch(e){}}
-function openP(i){if(!papers.length)return;pi=i;$('#pbig').innerHTML=paperHTML(papers[pi]);$('#pscore').textContent=papers[pi].sc||0;$('#pover').classList.add('on');$('#pover').scrollTop=0}
+function openP(i){if(!papers.length)return;pi=i;$('#pbig').innerHTML=paperHTML(papers[pi],papers[pi].figs);$('#pscore').textContent=papers[pi].sc||0;$('#pover').classList.add('on');$('#pover').scrollTop=0}
 $('#plist').addEventListener('click',ev=>{const b=ev.target.closest('button');if(!b)return;
   if(b.dataset.po)openP(+b.dataset.po);
   if(b.dataset.pd){const p=papers[+b.dataset.pd];if(p){phidden.add(p.pid);save('np-phidden',[...phidden])}papers.splice(+b.dataset.pd,1);savePapers();renderPapers()}});
