@@ -242,6 +242,7 @@ mark{background:var(--gold);color:#22161a;border-radius:3px;padding:0 2px}
       <ol class="rank" id="rank"></ol>
       <h3 style="margin-top:22px">Papers recebidos</h3>
       <ul class="plist" id="plist"><li><span class="hint">Ainda não chegou nenhum artigo.</span></li></ul>
+      <div class="row"><button class="btn" id="zipall">Descarregar tudo (ZIP)</button><span class="hint" id="zmsg"></span></div>
       <div class="row"><button class="btn" id="startRev">Começar revelação</button><button class="btn ghost" id="clr">Apagar tudo</button></div>
       <p class="note">Na revelação usa as setas ← → e Esc para sair.</p>
     </div>
@@ -563,8 +564,7 @@ const slug=t=>(t||'paper').toLowerCase().normalize('NFD').replace(/[\u0300-\u036
 $('#ppdf').onclick=()=>{paint();try{window.print();$('#pmsg').textContent='Na janela de impressão, escolhe “Guardar como PDF”.'}catch(e){$('#pmsg').textContent='Este browser não deixou abrir a impressão.'}};
 function loadDocx(){if(window.docx)return Promise.resolve(window.docx);return new Promise((res,rej)=>{const sc=document.createElement('script');sc.src='https://cdn.jsdelivr.net/npm/docx@9.5.1/dist/index.iife.js';sc.onload=()=>window.docx?res(window.docx):rej(new Error('docx'));sc.onerror=()=>rej(new Error('rede'));document.head.appendChild(sc)})}
 const imgSize=u=>new Promise(r=>{const im=new Image();im.onload=()=>r([im.naturalWidth,im.naturalHeight]);im.onerror=()=>r([4,3]);im.src=u});
-$('#pdoc').onclick=async()=>{paint();const o=curPaper();$('#pmsg').textContent='A preparar o ficheiro Word…';
-  try{const D=await loadDocx();const {Document,Packer,Paragraph,TextRun,ImageRun,AlignmentType,ShadingType,BorderStyle}=D;
+async function makeDocx(o,figs){const D=await loadDocx();{const {Document,Packer,Paragraph,TextRun,ImageRun,AlignmentType,ShadingType,BorderStyle}=D;
     const RED='7A1D2B';const ps=[];
     const para=(t,opt={})=>String(t||'').split('\n').map(line=>new Paragraph({spacing:{after:80},...opt.p,children:[new TextRun({text:line,font:'Georgia',size:22,...opt.r})]}));
     const head=t=>new Paragraph({spacing:{before:240,after:80},children:[new TextRun({text:t,bold:true,color:RED,font:'Arial',size:22})]});
@@ -581,7 +581,9 @@ $('#pdoc').onclick=async()=>{paint();const o=curPaper();$('#pmsg').textContent='
         ps.push(new Paragraph({alignment:AlignmentType.CENTER,spacing:{after:160},children:[new TextRun({text:'Figura '+(n+1)+'. ',bold:true,font:'Arial',size:18}),new TextRun({text:f.cap||'',font:'Arial',size:18,color:'444444'})]}))}}
     S2('4. Discussão',o.d);S2('Referências',o.c);
     const doc=new Document({creator:'Tradições em Prompt',title:o.t||'Paper',sections:[{properties:{page:{margin:{top:1134,bottom:1134,left:1134,right:1134}}},children:ps}]});
-    const blob=await Packer.toBlob(doc);const u=URL.createObjectURL(blob);const a=document.createElement('a');a.href=u;a.download=slug(o.t)+'.docx';document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),4000);
+    return await Packer.toBlob(doc)}}
+$('#pdoc').onclick=async()=>{paint();const o=curPaper();$('#pmsg').textContent='A preparar o ficheiro Word…';
+  try{const blob=await makeDocx(o,figs);const u=URL.createObjectURL(blob);const a=document.createElement('a');a.href=u;a.download=slug(o.t)+'.docx';document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),4000);
     $('#pmsg').textContent='Ficheiro descarregado. Abre no Word ou no Google Docs.'}
   catch(e){$('#pmsg').textContent='Não foi possível criar o ficheiro Word ('+(e&&e.message||'erro')+'). Usem “Guardar em PDF”.'}};
 $('#psend').onclick=async()=>{const o=curPaper();if(!o.t&&!o.b){$('#pmsg').textContent='Escrevam pelo menos o título ou o abstract.';return}
@@ -612,6 +614,34 @@ $('#pnext').onclick=()=>openP((pi+1)%papers.length);$('#pprev').onclick=()=>open
 const pb=d=>{const p=papers[pi];if(!p)return;p.sc=(p.sc||0)+d;$('#pscore').textContent=p.sc;savePapers()};$('#pplus').onclick=()=>pb(1);$('#pminus').onclick=()=>pb(-1);
 addEventListener('keydown',ev=>{if(!$('#pover').classList.contains('on'))return;if(ev.key==='Escape')$('#pclose').click();if(ev.key==='ArrowRight')$('#pnext').click();if(ev.key==='ArrowLeft')$('#pprev').click()});
 renderPapers();
+function loadZip(){if(window.JSZip)return Promise.resolve(window.JSZip);return new Promise((res,rej)=>{const sc=document.createElement('script');sc.src='https://cdn.jsdelivr.net/npm/jszip@3.10.1/dist/jszip.min.js';sc.onload=()=>window.JSZip?res(window.JSZip):rej(new Error('zip'));sc.onerror=()=>rej(new Error('rede'));document.head.appendChild(sc)})}
+async function asBytes(src){if(!src)return null;if(/^data:/.test(src)){const b=atob(src.split(',')[1]);return Uint8Array.from(b,c=>c.charCodeAt(0))}
+  const r=await fetch(src);if(!r.ok)throw new Error(r.status);return new Uint8Array(await r.arrayBuffer())}
+const pad=n=>String(n).padStart(2,'0');
+const csvCell=v=>'"'+String(v??'').replace(/"/g,'""')+'"';
+$('#zipall').onclick=async()=>{const zm=$('#zmsg');const b=$('#zipall');b.disabled=true;
+  try{zm.textContent='A atualizar a lista…';await pull();await pullPapers();
+    const Z=await loadZip();const zip=new Z();let fails=0;
+    const rows=[['n.º','nomes','iguaria','região ou país','pontos (imagem mais fiel)','prompt etapa 1 (só o nome)','prompt etapa 2 (com contexto)','prompt etapa 3 (em inglês)']];
+    const FN={0:'imagem',1:'etapa-1-so-o-nome',2:'etapa-2-com-contexto',3:'etapa-3-em-ingles'};
+    for(let i=0;i<entries.length;i++){const e=entries[i];zm.textContent=`Imagens: ${i+1} de ${entries.length}…`;
+      const dir=`imagens/${pad(i+1)}-${slug((e.n||'')+' '+(e.d||''))}/`;
+      for(const x of e.items){try{const by=await asBytes(itemSrc(x)||(x.id?WBASE+'/img/'+x.id:''));if(by)zip.file(dir+FN[x.e]+'.jpg',by)}catch(err){fails++}}
+      try{const src=safeImg(e.re)||(e.foto?WBASE+'/foto/'+e.foto:'');if(src)zip.file(dir+'foto-real.jpg',await asBytes(src))}catch(err){fails++}
+      zip.file(dir+'prompts.txt',`${e.n} · ${e.d}${e.o?' ('+e.o+')':''}\nPontos: ${e.s}\n\n`+[...e.items].sort((a,b)=>a.e-b.e).map(x=>`${ETL[x.e]}:\n${x.p}`).join('\n\n'));
+      const P={};e.items.forEach(x=>P[x.e]=x.p);rows.push([i+1,e.n,e.d,e.o,e.s,P[1]||'',P[2]||P[0]||'',P[3]||''])}
+    zip.file('resumo-imagens.csv','\ufeff'+rows.map(r=>r.map(csvCell).join(';')).join('\r\n'));
+    const prow=[['n.º','título','autores','pontos (melhor abstract)','abstract']];
+    for(let i=0;i<papers.length;i++){const p=papers[i];zm.textContent=`Papers: ${i+1} de ${papers.length}…`;
+      const F=[];for(const f of (p.figs||[])){try{F.push({img:await toJpeg(f.img),cap:f.cap})}catch(err){fails++}}
+      try{zip.file(`papers/${pad(i+1)}-${slug(p.t)}.docx`,await makeDocx(p,F))}catch(err){fails++}
+      prow.push([i+1,p.t,p.a,p.sc||0,p.b])}
+    zip.file('resumo-papers.csv','\ufeff'+prow.map(r=>r.map(csvCell).join(';')).join('\r\n'));
+    zm.textContent='A criar o ficheiro ZIP…';
+    const blob=await zip.generateAsync({type:'blob'});const u=URL.createObjectURL(blob);const a=document.createElement('a');a.href=u;a.download='tradicoes-em-prompt-'+new Date().toISOString().slice(0,10)+'.zip';document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),8000);
+    zm.textContent=`Pronto: ${entries.length} envio(s) de imagens e ${papers.length} paper(s).`+(fails?` ${fails} ficheiro(s) não puderam ser descarregados.`:'')}
+  catch(e){zm.textContent='Não foi possível criar o ZIP ('+(e&&e.message||'erro')+').'}
+  finally{b.disabled=false}};
 }
 </script>
 </body>
